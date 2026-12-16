@@ -841,7 +841,8 @@ button.card:hover, .person:hover, .exec-card:hover { box-shadow: var(--shadow-h)
 .ix-tab-wrap{overflow-x:auto;margin-top:10px}.ix-tab{width:100%;border-collapse:collapse;font-size:12px}.ix-tab th,.ix-tab td{padding:5px 6px;border-bottom:1px solid var(--line,#e5e7eb);text-align:right;white-space:nowrap}.ix-tab th:first-child,.ix-tab td:first-child{text-align:left}
 .ix-big td.n{vertical-align:top}
 @media (max-width:640px){.ix-row{grid-template-columns:120px 1fr 50px 56px}}
-.back-dash{display:inline-block;margin:0 0 8px;font-size:13px;color:#c9a86a;text-decoration:none;font-weight:600}.back-dash:hover{text-decoration:underline}</style>
+.back-dash{display:inline-block;margin:0 0 8px;font-size:13px;color:#c9a86a;text-decoration:none;font-weight:600}.back-dash:hover{text-decoration:underline}.pp-head{display:flex;flex-direction:column;gap:4px}.pp-head .btn{align-self:flex-start;margin-bottom:8px}.pp-nome{margin:0;font-size:26px}.pp-body{display:flex;flex-direction:column;gap:18px}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1702,13 +1703,16 @@ const DATA = {"gerado":"16/12/2026 08:58","empresas":[{"id":"fairmont","nome":"F
     const g = e.geral;
     const maxM = Math.max(1, ...e.meses.map(m => m.score || 0));
     const mesNome = m => { const [y, mm] = m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mm - 1] + '/' + y.slice(2); };
+    const pSel = state.f.colaborador && e.pessoas.find(x => x.nome === state.f.colaborador);
+    if (pSel) return filtroBar(e) + personPage(e, pSel);
+    const fl = filtroAtivo() ? filtrar(e) : null, agF = fl ? agrega(e, fl) : null;
     return `
       ${filtroBar(e)}
       <section class="block" style="margin-top:14px">
         <div class="grid g4">
-          <div class="card pad kpi"><div class="l">Sessões avaliadas</div><div class="v num">${e.sessoes}</div><div class="s">${e.runsTotal ? `de ${e.runsTotal} runs · ` : ''}${esc(e.periodo[0])} a ${esc(e.periodo[1])}</div></div>
-          <div class="card pad kpi"><div class="l">Colaboradores</div><div class="v num">${e.pessoasTotal}</div><div class="s">${e.areas.length} áreas</div></div>
-          <div class="card pad kpi"><div class="l">Nota média</div><div class="v num">${f1(g.score)}</div><div class="s">de 0 a 100</div></div>
+          <div class="card pad kpi"><div class="l">Sessões avaliadas</div><div class="v num">${fl ? agF.n : e.sessoes}</div><div class="s">${fl ? `de ${fl.reduce((a, p) => a + (p.runs || 0), 0)} runs · filtro: ${esc(rotuloFiltro())}` : `${e.runsTotal ? `de ${e.runsTotal} runs · ` : ''}${esc(e.periodo[0])} a ${esc(e.periodo[1])}`}</div></div>
+          <div class="card pad kpi"><div class="l">Colaboradores</div><div class="v num">${fl ? fl.length : e.pessoasTotal}</div><div class="s">${fl ? `de ${e.pessoasTotal} com sessões avaliadas` : `${e.areas.length} áreas`}</div></div>
+          <div class="card pad kpi"><div class="l">Nota média</div><div class="v num">${f1(fl ? agF.score : g.score)}</div><div class="s">de 0 a 100</div></div>
           <div class="card pad kpi"><div class="l">Evolução da nota</div><div class="v num">${g.deltaPct == null ? '—' : (g.deltaPct > 0 ? '+' : '') + f1(g.deltaPct) + '%'}</div><div class="s">1ª metade ${f1(g.scoreIni)} → 2ª metade ${f1(g.scoreRec)}</div></div>
         </div>
         <div class="card pad mcard" style="margin-top:14px">
@@ -1923,19 +1927,27 @@ const DATA = {"gerado":"16/12/2026 08:58","empresas":[{"id":"fairmont","nome":"F
     const skills = e.skills.map(s => ({ s, d: p.dom[s.k], ev: (p.evo || {})[s.k] }))
       .filter(x => x.d.s + x.d.g > 0)
       .sort((a, b) => (b.d.v ?? -1) - (a.d.v ?? -1));
-    $('drawer').innerHTML = `
-      <div class="dh"><div><h2 id="dTitle">${esc(p.nome)}</h2><div class="muted small">${esc(e.nome)} Rio de Janeiro · ${esc(p.area)} · ${p.n} sessões avaliadas · última em ${esc(p.ultima)}</div>
+    $('drawer').innerHTML = personHTML(e, p, false);
+    $('drawer').classList.add('open'); $('drawerBg').classList.add('open');
+    $('dClose').onclick = closeDrawer; $('dClose').focus();
+  }
+  function personHTML(e, p, inline) {
+    const skills = e.skills.map(s => ({ s, d: p.dom[s.k], ev: (p.evo || {})[s.k] }))
+      .filter(x => x.d.s + x.d.g > 0)
+      .sort((a, b) => (b.d.v ?? -1) - (a.d.v ?? -1));
+    return `
+      ${inline ? '' : `<div class="dh"><div><h2 id="dTitle">${esc(p.nome)}</h2><div class="muted small">${esc(e.nome)} Rio de Janeiro · ${esc(p.area)} · ${p.n} sessões avaliadas · última em ${esc(p.ultima)}</div>
         <div class="muted small">${p.runs ? `${p.runs} simulações iniciadas · 1ª em ${esc(p.primeiroRun)}` : ''}</div></div>
-        <button class="x" id="dClose" aria-label="Fechar">×</button></div>
-      <div class="db">
+        <button class="x" id="dClose" aria-label="Fechar">×</button></div>`}
+      <div class="${inline ? 'pp-body' : 'db'}">
         <div><div class="lbl">Resumo executivo</div>${blocoResumo(e, p, true)}</div>
         ${indiceHTML(p)}
-        <div class="grid g3">
+        ${inline ? '' : `<div class="grid g3">
           <div class="card pad kpi"><div class="l">Nota média</div><div class="v num">${f1(p.score)}</div></div>
           <div class="card pad kpi"><div class="l">Início → recente</div><div class="v num" style="font-size:18px">${p.scoreIni == null ? '—' : f1(p.scoreIni) + ' → ' + f1(p.scoreRec)}</div></div>
           <div class="card pad kpi"><div class="l">Evolução</div><div class="v">${deltaBadge(p.deltaPct, '%') || '<span class="muted small">poucas sessões</span>'}</div></div>
-        </div>
-        <div>${spark(p.serie, 560, 60)}</div>
+        </div>`}
+        <div>${inline && p.serie && p.serie.length ? '<div class="lbl">Nota por sessão</div>' : ''}${spark(p.serie, 560, 60)}</div>
         <div><div class="lbl">Plano de desenvolvimento</div>
           ${p.prios.length ? p.prios.map((x, i) => `<div class="card pad" style="margin-bottom:10px">
             <div style="font-weight:700">${i + 1}. ${esc(skName(e, x.k))} <span class="muted small">· apareceu em ${x.taxa}% das sessões recentes</span></div>
@@ -1958,8 +1970,30 @@ const DATA = {"gerado":"16/12/2026 08:58","empresas":[{"id":"fairmont","nome":"F
           <div class="muted small" style="margin-top:6px">“—” = menos de 2 menções, evidência insuficiente.</div>
         </div>
       </div>`;
-    $('drawer').classList.add('open'); $('drawerBg').classList.add('open');
-    $('dClose').onclick = closeDrawer; $('dClose').focus();
+  }
+  function personPage(e, p) {
+    const fortes = (p.fortes || []).map(k => skName(e, k));
+    return `<section class="block pp" style="margin-top:14px">
+      <div class="card pad pp-head">
+        <button type="button" class="btn ghost" data-pvoltar>← Voltar para toda a equipe</button>
+        <h2 class="pp-nome">${esc(p.nome)}</h2>
+        <div class="muted">${esc(e.nome)} Rio de Janeiro · ${esc(p.area)}${p.ultimoRun ? ` · último treino em ${esc(p.ultimoRun)}` : ''}</div>
+        ${fortes.length ? `<div class="small" style="margin-top:6px"><span class="muted">Pontos fortes:</span> ${fortes.map(esc).join(' · ')}</div>` : ''}
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="card pad kpi"><div class="l">Sessões avaliadas</div><div class="v num">${p.n}</div><div class="s">${p.runs ? `de ${p.runs} simulações · 1ª em ${esc(p.primeiroRun)}` : ''}</div></div>
+        <div class="card pad kpi"><div class="l">Nota média</div><div class="v num">${f1(p.score)}</div><div class="s">${p.serie && p.serie.length ? `melhor nota ${Math.max(...p.serie)}` : 'sem nota numérica ainda'}</div></div>
+        <div class="card pad kpi"><div class="l">Frequência</div><div class="v num">${f1(p.runsSemana)}</div><div class="s">simulações por semana · ${p.diasAtivos || 0} dias ativos</div></div>
+        <div class="card pad kpi"><div class="l">Evolução da nota</div><div class="v num">${p.deltaPct == null ? '—' : (p.deltaPct > 0 ? '+' : '') + f1(p.deltaPct) + '%'}</div><div class="s">${p.scoreIni == null ? 'poucas sessões para medir' : `1ª metade ${f1(p.scoreIni)} → 2ª metade ${f1(p.scoreRec)}`}</div></div>
+      </div>
+      <div class="card pad" style="margin-top:14px">${personHTML(e, p, true)}</div>
+    </section>`;
+  }
+  function abrirPessoa(nome) {
+    const e = EMP[state.tab] || DATA.empresas.find(x => !x.vazio); if (!e || e.vazio) return;
+    if (!e.pessoas.some(x => x.nome === nome)) return;
+    closeDrawer(); state.tab = e.id; state.f = { cidade: '', equipe: '', colaborador: nome, q: '' };
+    render(); window.scrollTo({ top: 0 });
   }
   function closeDrawer() { $('drawer').classList.remove('open'); $('drawerBg').classList.remove('open'); }
   $('drawerBg').onclick = closeDrawer;
@@ -1971,7 +2005,8 @@ const DATA = {"gerado":"16/12/2026 08:58","empresas":[{"id":"fairmont","nome":"F
 
   // ── Eventos ─────────────────────────────────────────────────────────────
   $('main').addEventListener('click', e => {
-    const pr = e.target.closest('[data-person]'); if (pr) { if (geoMap) geoMap.closePopup(); openPerson(pr.dataset.person); return; }
+    const pr = e.target.closest('[data-person]'); if (pr) { if (geoMap) geoMap.closePopup(); abrirPessoa(pr.dataset.person); return; }
+    if (e.target.closest('[data-pvoltar]')) { state.f.colaborador = ''; render(); window.scrollTo({ top: 0 }); return; }
     const gz = e.target.closest('[data-geo]'); if (gz) { const a = gz.dataset.geo; if (a === 'reset') { geoReset(); drawGeo(); } else geoZoom(a === 'in' ? 1.6 : 1 / 1.6); return; }
     const ft = e.target.closest('[data-ftoggle]'); if (ft) { state.fOpen = !state.fOpen; $('fbar').classList.toggle('open', state.fOpen); ft.setAttribute('aria-expanded', state.fOpen); return; }
     const fo = e.target.closest('[data-foco]'); if (fo) { const c = fo.dataset.foco; state.geoFoco = c && state.geoFoco !== c ? c : ''; if (state.geoFoco && fo.closest('.geo-side')) geoFocar(c); keepScroll(render); return; }
@@ -1996,7 +2031,7 @@ const DATA = {"gerado":"16/12/2026 08:58","empresas":[{"id":"fairmont","nome":"F
       const campo = { fCidade: 'cidade', fEquipe: 'equipe', fColaborador: 'colaborador' }[e.target.id];
       state.f[campo] = e.target.value;
       if (campo !== 'colaborador' && state.f.colaborador && !filtrar(EMP[state.tab]).length) state.f.colaborador = '';
-      keepScroll(render); return;
+      if (campo === 'colaborador') { render(); window.scrollTo({ top: 0 }); } else keepScroll(render); return;
     }
     if (e.target.id === 'radarSel') { state.radar = e.target.value; $('radarWrap').innerHTML = radarEmpresa(EMP[state.tab]); }
   });
