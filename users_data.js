@@ -114,7 +114,7 @@ const users = [
             "Crises": 38.4,
             "Padroes": 37.8
         },
-        "count": 602,
+        "count": 603,
         "insights": {
             "pt": [
                 "Atenção necessária aos padrões LQA.",
@@ -213,7 +213,8 @@ const users = [
             "15/07/2026",
             "02/08/2026",
             "13/08/2026",
-            "15/09/2026"
+            "15/09/2026",
+            "03/12/2026"
         ],
         "avgDurMin": 0,
         "avatar": ""
@@ -224,16 +225,16 @@ const users = [
         "email": "philippe.lepeuple@rhapsody.run",
         "username": "philippe.lepeuple@rhapsody.run",
         "equipe": "Recepcionista",
-        "avgDurSec": 3,
-        "avgScore": 52.2,
+        "avgDurSec": 38,
+        "avgScore": 51.3,
         "skills": {
-            "Escuta": 48.8,
-            "Personalizacao": 47.6,
-            "Empatia": 53.9,
-            "Crises": 48.3,
-            "Padroes": 47.3
+            "Escuta": 47.8,
+            "Personalizacao": 47.0,
+            "Empatia": 53.1,
+            "Crises": 47.4,
+            "Padroes": 46.4
         },
-        "count": 145,
+        "count": 147,
         "insights": {
             "pt": [
                 "Atenção necessária aos padrões LQA.",
@@ -270,7 +271,8 @@ const users = [
             "07/01/2026",
             "30/01/2026",
             "09/02/2026",
-            "10/07/2026"
+            "10/07/2026",
+            "02/12/2026"
         ],
         "avgDurMin": 0,
         "avatar": ""
@@ -1680,16 +1682,16 @@ const users = [
         "email": "iury.jesus@fairmont.com",
         "username": "iury.jesus@fairmont.com",
         "equipe": "Guest Attendant",
-        "avgDurSec": 13,
-        "avgScore": 40.7,
+        "avgDurSec": 49,
+        "avgScore": 42.0,
         "skills": {
-            "Escuta": 42.0,
-            "Personalizacao": 50.7,
-            "Empatia": 43.6,
-            "Crises": 44.5,
-            "Padroes": 39.9
+            "Escuta": 42.2,
+            "Personalizacao": 52.0,
+            "Empatia": 42.5,
+            "Crises": 42.5,
+            "Padroes": 40.0
         },
-        "count": 15,
+        "count": 55,
         "insights": {
             "pt": [
                 "Atenção necessária aos padrões LQA.",
@@ -1705,7 +1707,7 @@ const users = [
             ]
         },
         "name": "Iury Jesus",
-        "lqaScore": 0,
+        "lqaScore": 100.0,
         "languages": [
             "FR",
             "PT"
@@ -1718,9 +1720,11 @@ const users = [
             "14/09/2026",
             "23/10/2026",
             "09/11/2026",
-            "23/11/2026"
+            "23/11/2026",
+            "25/11/2026",
+            "02/12/2026"
         ],
-        "avgDurMin": 1,
+        "avgDurMin": 0,
         "avatar": ""
     },
     {
@@ -2624,4 +2628,4 @@ const users = [
         "avatar": ""
     }
 ];
-const lastUpdate = "24/11/2026 13:32";
+const lastUpdate = "14/12/2026 10:48";
