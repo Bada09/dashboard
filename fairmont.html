@@ -1936,7 +1936,7 @@
                     <div style="position: relative; flex-grow: 1;">
                         <i class="fas fa-search"
                             style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" id="userSearch" placeholder="Buscar..." oninput="renderUserList()"
+                        <input type="search" id="userSearch" name="rh-user-search" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Buscar..." oninput="this.dataset.typed=1;renderUserList()"
                             style="width: 100%; padding-left: 2.8rem;">
                     </div>
                     <button onclick="showGlobalStats(); closeSidebar();"
@@ -52259,6 +52259,11 @@
         const savedLang = localStorage.getItem('fairmontLang') || 'pt';
         setLang(savedLang);
     </script>
+<script>
+// O navegador preenchia a busca com o usuário salvo da senha ("Fairmont"); limpa se não foi digitado pela pessoa.
+(function(){function clr(){var e=document.getElementById('userSearch');if(e&&!e.dataset.typed&&e.value){e.value='';if(typeof renderUserList==='function')try{renderUserList()}catch(x){}}}
+[0,300,1000,2500].forEach(function(t){setTimeout(clr,t)});addEventListener('load',clr);document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))setTimeout(clr,400)},true);})();
+</script>
 </body>
 
 </html>
